@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Khởi động tập huấn AI — E|DIG</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+
+  :root {
+    --teal: #0A95B0;
+    --teal-dark: #077A91;
+    --teal-light: #E6F5F8;
+    --navy: #1A3A5C;
+    --gold: #D97706;
+    --green: #16A34A;
+    --orange: #EA580C;
+    --purple: #7C3AED;
+    --gray: #64748B;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #1E293B;
+    --muted: #64748B;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 32px;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--navy);
+    padding: 16px 20px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    right: -30px; top: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(10,149,176,0.18);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    right: 20px; top: 40px;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: rgba(10,149,176,0.10);
+  }
+  .header-badge {
+    display: inline-block;
+    background: var(--teal);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.5;
+  }
+  .header-progress {
+    display: flex;
+    gap: 4px;
+    margin-top: 14px;
+  }
+  .prog-dot {
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.25);
+    flex: 1;
+    transition: background .3s;
+  }
+  .prog-dot.done { background: var(--teal); }
+
+  /* ── Steps ── */
+  .steps { padding: 0 16px; margin-top: 16px; }
+
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-bottom: 12px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .35s, transform .35s;
+  }
+  .step-card.visible { opacity: 1; transform: none; }
+
+  .step-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  /* Name input */
+  .name-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .name-input:focus { border-color: var(--teal); background: #fff; }
+  .name-input::placeholder { color: var(--muted); }
+
+  /* Dept grid */
+  .dept-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .dept-btn {
+    padding: 12px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    cursor: pointer;
+    text-align: left;
+    transition: all .18s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .dept-btn:active { transform: scale(0.97); }
+  .dept-btn.sel {
+    border-color: var(--teal);
+    background: var(--teal-light);
+  }
+  .dept-icon { font-size: 22px; }
+  .dept-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .dept-btn.sel .dept-name { color: var(--teal-dark); }
+
+  /* Tools */
+  .tools-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .tool-chip {
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--bg);
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .tool-chip:active { transform: scale(0.96); }
+  .tool-chip.sel {
+    background: var(--purple);
+    color: #fff;
+    border-color: var(--purple);
+  }
+
+  /* Skill */
+  .skill-track {
+    position: relative;
+    margin: 4px 0 8px;
+  }
+  .skill-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+  .skill-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--teal);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(10,149,176,0.35);
+    cursor: pointer;
+  }
+  .skill-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .skill-labels span { font-size: 11px; color: var(--muted); }
+  .skill-display {
+    text-align: center;
+    margin-top: 10px;
+  }
+  .skill-num {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--teal);
+    line-height: 1;
+  }
+  .skill-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Needs */
+  .need-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all .18s;
+    background: var(--bg);
+  }
+  .need-item:active { transform: scale(0.99); }
+  .need-item.sel {
+    border-color: var(--teal);
+    background: var(--teal-light);
+  }
+  .need-check-box {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all .18s;
+  }
+  .need-item.sel .need-check-box {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+  .check-mark {
+    color: #fff;
+    font-size: 13px;
+    display: none;
+  }
+  .need-item.sel .check-mark { display: block; }
+  .need-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .need-item.sel .need-text { color: var(--teal-dark); }
+
+  /* Submit */
+  .submit-wrap { padding: 4px 16px 0; }
+  .submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .submit-btn:active { background: var(--teal-dark); transform: scale(0.99); }
+  .submit-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+  /* Success */
+  .success-screen {
+    display: none;
+    min-height: 100vh;
+    background: var(--navy);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .success-screen.show { display: flex; }
+  .success-confetti { font-size: 64px; margin-bottom: 20px; animation: bounce .6s ease; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 40%{transform:translateY(-14px)} }
+  .success-name {
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .success-msg {
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.6;
+    margin-bottom: 24px;
+    max-width: 300px;
+  }
+  .group-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  .skill-result {
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 20px;
+    margin-top: 8px;
+    color: rgba(255,255,255,0.8);
+    font-size: 13px;
+  }
+
+  /* Loading */
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,58,92,0.85);
+    align-items: center;
+    justify-content: center;
+    z-index: 99;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 44px; height: 44px;
+    border: 4px solid rgba(255,255,255,0.2);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="overlay">
+  <div class="spinner"></div>
+</div>
+
+<!-- Main form -->
+<div id="main-form">
+  <div class="header">
+    <div class="header-badge">E|DIG · Tập huấn AI</div>
+    <h1>Khảo sát khởi động</h1>
+    <p>Điền thông tin để được xếp nhóm thực hành phù hợp</p>
+    <div class="header-progress">
+      <div class="prog-dot" id="p1"></div>
+      <div class="prog-dot" id="p2"></div>
+      <div class="prog-dot" id="p3"></div>
+      <div class="prog-dot" id="p4"></div>
+    </div>
+  </div>
+
+  <div class="steps">
+
+    <!-- Step 1: Name -->
+    <div class="step-card" id="s1">
+      <div class="step-label">
+        <div class="step-num">1</div>
+        <div class="step-title">Họ và tên (không bắt buộc)</div>
+      </div>
+      <input class="name-input" id="inp-name" type="text" placeholder="Nguyễn Văn A..." maxlength="40"
+        oninput="updateProgress()">
+    </div>
+
+    <!-- Step 2: Department -->
+    <div class="step-card" id="s2">
+      <div class="step-label">
+        <div class="step-num">2</div>
+        <div class="step-title">Anh/chị thuộc phòng ban nào? <span style="color:var(--orange)">*</span></div>
+      </div>
+      <div class="dept-grid">
+        <button class="dept-btn" data-dept="vp" onclick="selDept(this)">
+          <span class="dept-icon">📋</span>
+          <span class="dept-name">Văn phòng – Thống kê</span>
+        </button>
+        <button class="dept-btn" data-dept="tp" onclick="selDept(this)">
+          <span class="dept-icon">⚖️</span>
+          <span class="dept-name">Tư pháp – Hộ tịch</span>
+        </button>
+        <button class="dept-btn" data-dept="dc" onclick="selDept(this)">
+          <span class="dept-icon">🏗️</span>
+          <span class="dept-name">Địa chính – Xây dựng</span>
+        </button>
+        <button class="dept-btn" data-dept="vh" onclick="selDept(this)">
+          <span class="dept-icon">🤝</span>
+          <span class="dept-name">Văn hoá – Xã hội</span>
+        </button>
+        <button class="dept-btn" data-dept="kt" onclick="selDept(this)">
+          <span class="dept-icon">💰</span>
+          <span class="dept-name">Kinh tế – Tài chính</span>
+        </button>
+        <button class="dept-btn" data-dept="khac" onclick="selDept(this)">
+          <span class="dept-icon">👤</span>
+          <span class="dept-name">Khác / Lãnh đạo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Tools + Skill -->
+    <div class="step-card" id="s3">
+      <div class="step-label">
+        <div class="step-num">3</div>
+        <div class="step-title">Đã từng dùng công cụ AI nào?</div>
+      </div>
+      <div class="tools-grid">
+        <button class="tool-chip" onclick="togTool(this,'gemini')">Gemini</button>
+        <button class="tool-chip" onclick="togTool(this,'chatgpt')">ChatGPT</button>
+        <button class="tool-chip" onclick="togTool(this,'notebooklm')">NotebookLM</button>
+        <button class="tool-chip" onclick="togTool(this,'copilot')">Copilot</button>
+        <button class="tool-chip" onclick="togTool(this,'meta-ai')">Meta AI</button>
+        <button class="tool-chip" onclick="togTool(this,'grok')">Grok</button>
+        <button class="tool-chip" onclick="togTool(this,'chuaduoc')">Chưa dùng bao giờ</button>
+      </div>
+
+      <div style="margin-top:20px">
+        <div style="background:var(--teal-light);border-left:3px solid var(--teal);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--teal-dark);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px">📋 Tình huống thực tế</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6">
+            Anh/chị vừa nhận được yêu cầu: <strong>soạn thông báo mời dân đến đăng ký thường trú đợt mới, hạn chót 30/6/2026, tại UBND xã từ 8h–11h30 các ngày trong tuần.</strong>
+            <br><br>
+            Hãy viết câu lệnh (prompt) để yêu cầu AI giúp soạn thông báo này:
+          </div>
+        </div>
+        <div style="position:relative">
+          <textarea id="prompt-input"
+            placeholder="Ví dụ: Hãy soạn một thông báo..."
+            oninput="updPromptCount()"
+            style="width:100%;min-height:110px;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:14px;color:var(--text);background:var(--bg);resize:vertical;outline:none;line-height:1.6;transition:border-color .2s"
+            onfocus="this.style.borderColor='var(--teal)'"
+            onblur="this.style.borderColor='var(--border)'"
+          ></textarea>
+          <div style="text-align:right;font-size:11px;color:var(--muted);margin-top:4px">
+            <span id="prompt-count">0</span> ký tự — càng chi tiết càng tốt
+          </div>
+        </div>
+        <div id="prompt-ai-result" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5"></div>
+      </div>
+    </div>
+
+    <!-- Step 4: Needs -->
+    <div class="step-card" id="s4">
+      <div class="step-label">
+        <div class="step-num">4</div>
+        <div class="step-title">Kỳ vọng sau buổi tập huấn hôm nay?</div>
+      </div>
+      <div id="needs-list">
+        <div class="need-item" onclick="togNeed(this,'soanthaom')">
+          <div class="need-check-box"><span class="check-mark">✓</span></div>
+          <div class="need-text">Soạn thảo văn bản hành chính nhanh hơn bằng AI</div>
+        </div>
+        <div class="need-item" onclick="togNeed(this,'chatbot')">
+          <div class="need-check-box"><span class="check-mark">✓</span></div>
+          <div class="need-text">Tạo chatbot hỗ trợ người dân 24/7</div>
+        </div>
+        <div class="need-item" onclick="togNeed(this,'lich')">
+          <div class="need-check-box"><span class="check-mark">✓</span></div>
+          <div class="need-text">Quản lý lịch công tác thông minh hơn</div>
+        </div>
+        <div class="need-item" onclick="togNeed(this,'phapluat')">
+          <div class="need-check-box"><span class="check-mark">✓</span></div>
+          <div class="need-text">Tra cứu và tóm tắt văn bản pháp luật nhanh</div>
+        </div>
+        <div class="need-item" onclick="togNeed(this,'baocao')">
+          <div class="need-check-box"><span class="check-mark">✓</span></div>
+          <div class="need-text">Tổng hợp dữ liệu và tạo báo cáo tự động</div>
+        </div>
+        <div class="need-item" onclick="togNeed(this,'daugio')">
+          <div class="need-check-box"><span class="check-mark">✓</span></div>
+          <div class="need-text">Chưa biết cần gì — chờ thầy/cô hướng dẫn</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /steps -->
+
+  <div class="submit-wrap">
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()">
+      <span>Xác nhận &amp; Vào nhóm</span>
+      <span>→</span>
+    </button>
+    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px">
+      Thông tin chỉ dùng cho mục đích phân nhóm tập huấn
+    </p>
+  </div>
+</div><!-- /main-form -->
+
+<!-- Success screen -->
+<div class="success-screen" id="success-screen">
+  <div class="success-confetti">🎉</div>
+  <div class="success-name" id="success-name">Chào mừng!</div>
+  <div class="success-msg">
+    Thông tin của bạn đã được ghi nhận.<br>Giảng viên sẽ thông báo nhóm thực hành ngay.
+  </div>
+  <div class="group-badge" id="group-badge">📋 Văn phòng – Thống kê</div>
+  <div class="skill-result" id="skill-result"></div>
+</div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import { getDatabase, ref, push } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+  /* ══════════════════════════════════════════
+     🔧 THAY ĐỔI CONFIG NÀY BẰNG CỦA BẠN
+     Lấy từ: Firebase Console → Project Settings → Your apps → Web app
+  ══════════════════════════════════════════ */
+  const firebaseConfig = {
+    apiKey: "AIzaSyB1ESsJGVDkDcy0QaKvE9bJBZG8Gn_A5T0",
+    authDomain: "tap-huan-ai-cb.firebaseapp.com",
+    databaseURL: "https://tap-huan-ai-cb-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "tap-huan-ai-cb",
+    storageBucket: "tap-huan-ai-cb.firebasestorage.app",
+    messagingSenderId: "823667227768",
+    appId: "1:823667227768:web:ab416bd4e3a601bf8ec18d"
+  };
+  /* ════════════════════════════════════════ */
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getDatabase(app);
+
+  window._fbPush = async (data) => {
+    await push(ref(db, 'survey'), data);
+  };
+
+  window._fbReady = true;
+</script>
+
+<script>
+  const DEPT_MAP = {
+    vp: { label:'Văn phòng – Thống kê', color:'#0A95B0' },
+    tp: { label:'Tư pháp – Hộ tịch',    color:'#2563EB' },
+    dc: { label:'Địa chính – Xây dựng', color:'#16A34A' },
+    vh: { label:'Văn hoá – Xã hội',     color:'#EA580C' },
+    kt: { label:'Kinh tế – Tài chính',  color:'#7C3AED' },
+    khac:{ label:'Khác / Lãnh đạo',     color:'#6B7280' }
+  };
+  const SKILL_DESC = ['','Chưa biết gì về prompt','Biết một chút, cần thực hành','Dùng được, chưa thành thạo','Khá thành thạo','Thành thạo, dùng thường xuyên'];
+
+  let selDeptVal = '';
+  let selTools   = [];
+  let selNeeds   = [];
+  let promptText = '';
+  let aiLevel    = '';
+  let aiComment  = '';
+
+  // Animate cards in
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.step-card').forEach((c, i) => {
+      setTimeout(() => c.classList.add('visible'), 100 + i * 80);
+    });
+  });
+
+  function updateProgress() {
+    const steps = [true, !!selDeptVal, true, true];
+    steps.forEach((done, i) => {
+      document.getElementById('p'+(i+1)).classList.toggle('done', done);
+    });
+  }
+
+  window.selDept = function(btn) {
+    document.querySelectorAll('.dept-btn').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+    selDeptVal = btn.dataset.dept;
+    document.getElementById('p2').classList.add('done');
+  };
+
+  window.togTool = function(btn, t) {
+    btn.classList.toggle('sel');
+    const i = selTools.indexOf(t);
+    if (i > -1) selTools.splice(i,1); else selTools.push(t);
+  };
+
+  window.updPromptCount = function() {
+    promptText = document.getElementById('prompt-input').value;
+    document.getElementById('prompt-count').textContent = promptText.length;
+  };
+
+  async function evalPromptWithAI(text) {
+    if (!text || text.trim().length < 10) return;
+    const resultBox = document.getElementById('prompt-ai-result');
+    resultBox.style.display = 'block';
+    resultBox.style.background = '#F1F5F9';
+    resultBox.style.color = '#64748B';
+    resultBox.textContent = '🤖 Đang phân tích câu lệnh...';
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 300,
+          system: `Bạn là chuyên gia đánh giá kỹ năng viết prompt AI cho cán bộ hành chính. 
+Đánh giá câu lệnh dựa trên 3 tiêu chí: (1) Vai trò/bối cảnh rõ ràng, (2) Yêu cầu cụ thể, (3) Định dạng đầu ra.
+Phân loại: "co_ban" (thiếu chi tiết, chỉ 1-2 câu ngắn), "kha" (có bối cảnh nhưng thiếu 1 yếu tố), "tot" (đầy đủ cả 3 yếu tố).
+Trả lời JSON duy nhất, không giải thích thêm:
+{"level":"co_ban|kha|tot","comment":"Nhận xét 1 câu ngắn bằng tiếng Việt, thân thiện, dưới 20 từ"}`,
+          messages: [{ role: 'user', content: `Câu lệnh học viên viết: "${text}"` }]
+        })
+      });
+      const data = await res.json();
+      const raw = data.content?.[0]?.text || '{}';
+      const parsed = JSON.parse(raw.replace(/```json|```/g,'').trim());
+      aiLevel   = parsed.level   || 'co_ban';
+      aiComment = parsed.comment || 'Đã ghi nhận câu lệnh.';
+
+      const cfg = {
+        co_ban: { bg:'#FFF7ED', color:'#EA580C', border:'#FDBA74', icon:'🌱', label:'Cơ bản' },
+        kha:    { bg:'#EFF6FF', color:'#2563EB', border:'#93C5FD', icon:'⭐', label:'Khá'    },
+        tot:    { bg:'#F0FDF4', color:'#16A34A', border:'#86EFAC', icon:'🚀', label:'Tốt'    },
+      };
+      const c = cfg[aiLevel] || cfg.co_ban;
+      resultBox.style.background = c.bg;
+      resultBox.style.color      = c.color;
+      resultBox.style.border     = `1px solid ${c.border}`;
+      resultBox.innerHTML = `<strong>${c.icon} Mức ${c.label}</strong> — ${aiComment}`;
+    } catch(e) {
+      aiLevel   = 'co_ban';
+      aiComment = 'Không thể phân tích tự động — giảng viên sẽ đánh giá trực tiếp.';
+      resultBox.style.background = '#F1F5F9';
+      resultBox.style.color      = '#64748B';
+      resultBox.textContent      = '📝 Đã ghi nhận câu lệnh của bạn.';
+    }
+  }
+
+  window.togNeed = function(el, key) {
+    el.classList.toggle('sel');
+    const i = selNeeds.indexOf(key);
+    if (i > -1) selNeeds.splice(i,1); else selNeeds.push(key);
+  };
+
+  window.submitForm = async function() {
+    if (!selDeptVal) {
+      document.getElementById('s2').scrollIntoView({ behavior:'smooth' });
+      document.getElementById('s2').style.borderColor = '#EA580C';
+      setTimeout(() => document.getElementById('s2').style.borderColor = '', 1500);
+      return;
+    }
+
+    const btn = document.getElementById('submit-btn');
+    const overlay = document.getElementById('overlay');
+    btn.disabled = true;
+    btn.querySelector('span').textContent = 'Đang phân tích...';
+    overlay.classList.add('show');
+
+    promptText = document.getElementById('prompt-input').value.trim();
+
+    // Gọi AI đánh giá trước khi lưu
+    if (promptText.length >= 10) {
+      await evalPromptWithAI(promptText);
+    } else {
+      aiLevel   = 'co_ban';
+      aiComment = 'Chưa viết câu lệnh.';
+    }
+
+    const name = document.getElementById('inp-name').value.trim() || 'Học viên';
+    const entry = {
+      name, dept: selDeptVal,
+      tools: selTools,
+      prompt: promptText,
+      aiLevel,
+      aiComment,
+      needs: selNeeds,
+      ts: Date.now()
+    };
+
+    try {
+      if (window._fbReady) {
+        await window._fbPush(entry);
+      } else {
+        // Fallback: lưu localStorage nếu Firebase chưa ready
+        const prev = JSON.parse(localStorage.getItem('survey-entries') || '[]');
+        prev.push(entry);
+        localStorage.setItem('survey-entries', JSON.stringify(prev));
+      }
+
+      overlay.classList.remove('show');
+      document.getElementById('main-form').style.display = 'none';
+
+      const dept = DEPT_MAP[selDeptVal];
+      const ss = document.getElementById('success-screen');
+      document.getElementById('success-name').textContent = name !== 'Học viên' ? `Xin chào, ${name}!` : 'Đã ghi nhận!';
+      document.getElementById('group-badge').textContent = dept.label;
+      document.getElementById('group-badge').style.background = dept.color;
+      document.getElementById('skill-result').textContent = `Câu lệnh của bạn: Mức ${
+        {co_ban:'Cơ bản', kha:'Khá', tot:'Tốt'}[aiLevel] || 'Cơ bản'
+      } — ${aiComment}`;
+      ss.classList.add('show');
+
+    } catch(err) {
+      overlay.classList.remove('show');
+      btn.disabled = false;
+      btn.querySelector('span').textContent = 'Xác nhận & Vào nhóm';
+      alert('Có lỗi kết nối. Vui lòng thử lại!\n(Lỗi: ' + err.message + ')');
+    }
+  };
+
+  updateProgress();
+</script>
+</body>
+</html>

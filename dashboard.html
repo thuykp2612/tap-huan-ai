@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Giảng viên — E|DIG</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+
+  :root {
+    --teal: #0A95B0; --teal-dark: #077A91; --teal-light: #E6F5F8;
+    --navy: #1A3A5C; --gold: #D97706; --gold-light: #FFFBEB;
+    --green: #16A34A; --orange: #EA580C; --purple: #7C3AED; --red: #DC2626;
+    --bg: #0F172A; --card: #1E293B; --card2: #243044;
+    --border: rgba(255,255,255,0.08);
+    --text: #F1F5F9; --muted: #94A3B8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── Top Bar ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background: var(--navy);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    background: var(--teal);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 5px;
+  }
+  .topbar h1 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .live-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(22,163,74,0.15);
+    border: 1px solid rgba(22,163,74,0.3);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: #4ADE80;
+    font-weight: 500;
+  }
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #4ADE80;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(0.85)} }
+  .count-pill {
+    background: var(--teal);
+    color: #fff;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .ctrl-btn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+  .ctrl-btn.danger { color: var(--red); border-color: rgba(220,38,38,0.3); }
+  .ctrl-btn.danger:hover { background: rgba(220,38,38,0.1); }
+
+  /* ── Grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+    padding: 20px 24px;
+    min-height: calc(100vh - 56px);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--teal));
+    border-radius: 16px 16px 0 0;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── Dept Bars ── */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .bar-label {
+    font-size: 12px;
+    color: var(--muted);
+    width: 110px;
+    flex-shrink: 0;
+    line-height: 1.3;
+  }
+  .bar-track {
+    flex: 1;
+    height: 12px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width .6s cubic-bezier(.4,0,.2,1);
+    position: relative;
+  }
+  .bar-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    border-radius: 6px;
+  }
+  .bar-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    min-width: 20px;
+    text-align: right;
+  }
+
+  /* ── Skill Gauge ── */
+  .skill-big {
+    text-align: center;
+    padding: 8px 0 16px;
+  }
+  .skill-number {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--orange), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .skill-max { font-size: 22px; color: var(--muted); font-weight: 400; }
+  .skill-label-text { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .gauge-track {
+    height: 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .gauge-fill {
+    height: 100%;
+    border-radius: 5px;
+    background: linear-gradient(90deg, var(--orange), var(--gold), var(--green));
+    transition: width .8s cubic-bezier(.4,0,.2,1);
+  }
+  .skill-dist-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .skill-dist-label { font-size: 11px; color: var(--muted); width: 44px; }
+  .skill-dist-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+  .skill-dist-fill { height: 100%; border-radius: 3px; background: var(--gold); transition: width .5s; }
+  .skill-dist-count { font-size: 11px; color: var(--muted); min-width: 16px; text-align: right; }
+
+  /* ── Tool Cloud ── */
+  .tool-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    transition: all .3s;
+  }
+  .tool-pill.top1 { background: var(--teal); color: #fff; border-color: var(--teal); font-size: 15px; padding: 8px 18px; }
+  .tool-pill.top2 { background: rgba(10,149,176,0.2); color: #7DD3E8; border-color: rgba(10,149,176,0.3); }
+  .tool-pill.top3 { background: rgba(10,149,176,0.1); color: var(--muted); border-color: rgba(10,149,176,0.15); }
+
+  /* ── Needs ── */
+  .need-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .need-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .need-label { font-size: 12px; color: var(--text); flex: 1; line-height: 1.4; }
+  .need-bar { width: 80px; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+  .need-bar-fill { height: 100%; border-radius: 3px; transition: width .5s; }
+  .need-pct { font-size: 12px; font-weight: 600; color: var(--text); min-width: 32px; text-align: right; }
+
+  /* ── Groups (full-width) ── */
+  .groups-card { grid-column: 1 / -1; --accent: var(--gold); }
+  .groups-inner { display: flex; flex-wrap: wrap; gap: 16px; }
+  .group-block { flex: 1; min-width: 160px; }
+  .group-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .group-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .group-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .group-count { font-size: 11px; color: var(--muted); margin-left: auto; }
+  .members-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+  .member-chip {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #fff;
+    opacity: .9;
+  }
+
+  /* ── Empty ── */
+  .empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: .5; }
+  .empty p { line-height: 1.6; }
+  .empty small { font-size: 13px; margin-top: 4px; display: block; opacity: .7; }
+
+  /* refresh indicator */
+  .refresh-ring {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .refresh-ring.spinning { opacity: 1; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">E|DIG</div>
+    <h1>Bảng kết quả khảo sát — Live</h1>
+  </div>
+  <div class="topbar-right">
+    <div class="live-pill"><div class="live-dot"></div> Cập nhật mỗi 5 giây</div>
+    <div class="count-pill" id="total-count">0 học viên</div>
+    <div class="refresh-ring" id="refresh-ring"></div>
+    <button class="ctrl-btn" onclick="loadData()">↻ Làm mới</button>
+    <button class="ctrl-btn danger" onclick="resetAll()">✕ Xoá dữ liệu</button>
+  </div>
+</div>
+
+<div class="grid" id="main-grid">
+  <div class="empty">
+    <div class="empty-icon">📊</div>
+    <p>Chưa có học viên nào tham gia khảo sát.</p>
+    <small>Chia sẻ link trang student.html để học viên bắt đầu điền.</small>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import { getDatabase, ref, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+  /* ══════════════════════════════════════════
+     🔧 THAY ĐỔI CONFIG NÀY (giống student.html)
+  ══════════════════════════════════════════ */
+  const firebaseConfig = {
+    apiKey: "AIzaSyB1ESsJGVDkDcy0QaKvE9bJBZG8Gn_A5T0",
+    authDomain: "tap-huan-ai-cb.firebaseapp.com",
+    databaseURL: "https://tap-huan-ai-cb-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "tap-huan-ai-cb",
+    storageBucket: "tap-huan-ai-cb.firebasestorage.app",
+    messagingSenderId: "823667227768",
+    appId: "1:823667227768:web:ab416bd4e3a601bf8ec18d"
+  };
+  /* ════════════════════════════════════════ */
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getDatabase(app);
+  const surveyRef = ref(db, 'survey');
+
+  const DEPT_MAP = {
+    vp: { label:'Văn phòng – Thống kê', color:'#0A95B0' },
+    tp: { label:'Tư pháp – Hộ tịch',    color:'#2563EB' },
+    dc: { label:'Địa chính – Xây dựng', color:'#16A34A' },
+    vh: { label:'Văn hoá – Xã hội',     color:'#EA580C' },
+    kt: { label:'Kinh tế – Tài chính',  color:'#7C3AED' },
+    khac:{ label:'Khác / Lãnh đạo',     color:'#6B7280' }
+  };
+  const NEED_LABELS = {
+    soanthaom: 'Soạn thảo văn bản nhanh hơn',
+    chatbot:   'Tạo chatbot cho người dân',
+    lich:      'Quản lý lịch công tác',
+    phapluat:  'Tra cứu văn bản pháp luật',
+    baocao:    'Tổng hợp báo cáo tự động',
+    daugio:    'Chờ thầy/cô hướng dẫn'
+  };
+  const NEED_COLORS = {
+    soanthaom:'#0A95B0', chatbot:'#7C3AED', lich:'#16A34A',
+    phapluat:'#2563EB', baocao:'#EA580C', daugio:'#6B7280'
+  };
+
+  let entries = [];
+  let resetFn = null;
+
+  // Realtime listener
+  onValue(surveyRef, (snapshot) => {
+    const data = snapshot.val();
+    entries = data ? Object.values(data) : [];
+    render();
+  });
+
+  window.loadData   = () => { /* onValue handles it */ };
+  window.resetAll   = async () => {
+    if (!confirm('Xoá toàn bộ dữ liệu khảo sát? Hành động không thể hoàn tác.')) return;
+    await remove(surveyRef);
+  };
+
+  function render() {
+    const total = entries.length;
+    document.getElementById('total-count').textContent = total + ' học viên';
+    const grid = document.getElementById('main-grid');
+
+    if (total === 0) {
+      grid.innerHTML = `<div class="empty">
+        <div class="empty-icon">📊</div>
+        <p>Chưa có học viên nào tham gia khảo sát.</p>
+        <small>Chia sẻ link trang student.html để học viên bắt đầu điền.</small>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = `
+      <div class="card" style="--accent:var(--teal)">
+        <div class="card-title">🏢 Phân bố phòng ban</div>
+        <div id="dept-bars"></div>
+      </div>
+      <div class="card" style="--accent:var(--gold)">
+        <div class="card-title">✏️ Mức kỹ năng Prompt (AI chấm)</div>
+        <div id="skill-section"></div>
+      </div>
+      <div class="card" style="--accent:var(--purple)">
+        <div class="card-title">🤖 Công cụ AI đã dùng</div>
+        <div id="tool-cloud" class="tool-cloud"></div>
+      </div>
+      <div class="card" style="--accent:var(--orange)">
+        <div class="card-title">🎯 Kỳ vọng học viên</div>
+        <div id="needs-section"></div>
+      </div>
+      <div class="card groups-card" style="--accent:var(--teal)">
+        <div class="card-title">📝 Câu lệnh học viên — Phân loại tự động bởi AI</div>
+        <div id="prompts-area"></div>
+      </div>
+      <div class="card groups-card" style="--accent:var(--gold)">
+        <div class="card-title">👥 Phân nhóm thực hành đề xuất</div>
+        <div class="groups-inner" id="groups-area"></div>
+      </div>
+    `;
+
+    renderDept(); renderSkill(); renderTools(); renderNeeds(); renderPrompts(); renderGroups();
+  }
+
+  function renderDept() {
+    const counts = {};
+    Object.keys(DEPT_MAP).forEach(k => counts[k] = 0);
+    entries.forEach(e => counts[e.dept] = (counts[e.dept]||0)+1);
+    const max = Math.max(...Object.values(counts), 1);
+    document.getElementById('dept-bars').innerHTML =
+      Object.entries(counts)
+        .filter(([,v]) => v > 0)
+        .sort((a,b) => b[1]-a[1])
+        .map(([k,v]) => `
+          <div class="bar-row">
+            <span class="bar-label">${DEPT_MAP[k].label}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/max*100)}%;background:${DEPT_MAP[k].color}"></div></div>
+            <span class="bar-count">${v}</span>
+          </div>`).join('');
+  }
+
+  function renderSkill() {
+    const lvlMap = { co_ban: 0, kha: 1, tot: 2 };
+    const counts = { co_ban: 0, kha: 0, tot: 0 };
+    entries.forEach(e => { if (e.aiLevel) counts[e.aiLevel] = (counts[e.aiLevel]||0)+1; else counts.co_ban++; });
+    const total = entries.length;
+    const cfg = {
+      co_ban: { label:'Cơ bản', color:'#EA580C', bg:'rgba(234,88,12,0.15)', icon:'🌱' },
+      kha:    { label:'Khá',    color:'#2563EB', bg:'rgba(37,99,235,0.15)',  icon:'⭐' },
+      tot:    { label:'Tốt',    color:'#16A34A', bg:'rgba(22,163,74,0.15)',  icon:'🚀' },
+    };
+    const dMax = Math.max(...Object.values(counts), 1);
+    document.getElementById('skill-section').innerHTML = `
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        ${Object.entries(cfg).map(([k,c]) => `
+          <div style="flex:1;text-align:center;background:${c.bg};border:1px solid ${c.color}40;border-radius:10px;padding:10px 6px">
+            <div style="font-size:22px">${c.icon}</div>
+            <div style="font-size:20px;font-weight:700;color:${c.color};line-height:1.1">${counts[k]}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">${c.label}</div>
+          </div>`).join('')}
+      </div>
+      ${Object.entries(cfg).map(([k,c]) => `
+        <div class="skill-dist-row">
+          <span class="skill-dist-label" style="color:${c.color}">${c.icon} ${c.label}</span>
+          <div class="skill-dist-bar" style="background:rgba(255,255,255,0.06)">
+            <div class="skill-dist-fill" style="width:${Math.round(counts[k]/dMax*100)}%;background:${c.color}"></div>
+          </div>
+          <span class="skill-dist-count">${total > 0 ? Math.round(counts[k]/total*100) : 0}%</span>
+        </div>`).join('')}
+    `;
+  }
+
+  function renderPrompts() {
+    const withPrompt = entries.filter(e => e.prompt && e.prompt.trim().length > 0);
+    if (withPrompt.length === 0) {
+      document.getElementById('prompts-area').innerHTML = `<span style="color:var(--muted);font-size:13px">Chưa có học viên nào gửi câu lệnh.</span>`;
+      return;
+    }
+    const lvlCfg = {
+      tot:    { label:'Tốt',    color:'#16A34A', bg:'rgba(22,163,74,0.12)',   border:'rgba(22,163,74,0.3)',   icon:'🚀', order:0 },
+      kha:    { label:'Khá',    color:'#2563EB', bg:'rgba(37,99,235,0.12)',   border:'rgba(37,99,235,0.3)',   icon:'⭐', order:1 },
+      co_ban: { label:'Cơ bản', color:'#EA580C', bg:'rgba(234,88,12,0.12)',   border:'rgba(234,88,12,0.3)',   icon:'🌱', order:2 },
+    };
+    // Group by level for cleaner display
+    const grouped = { tot:[], kha:[], co_ban:[] };
+    withPrompt.forEach(e => { const lv = e.aiLevel||'co_ban'; (grouped[lv]||(grouped.co_ban)).push(e); });
+
+    const sections = Object.entries(grouped)
+      .filter(([,arr]) => arr.length > 0)
+      .map(([lv, arr]) => {
+        const c = lvlCfg[lv];
+        const cards = arr.map(e => {
+          const dept = DEPT_MAP[e.dept] || { label:'Khác', color:'#6B7280' };
+          return `
+            <div style="background:rgba(0,0,0,0.18);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+                <span style="font-size:10px;font-weight:600;color:#fff;background:${dept.color};padding:2px 8px;border-radius:8px">${dept.label}</span>
+                <span style="font-size:12px;font-weight:600;color:var(--text)">${e.name||'Học viên'}</span>
+              </div>
+              <div style="font-size:13px;color:var(--text);line-height:1.6;font-style:italic;margin-bottom:5px">"${e.prompt}"</div>
+              <div style="font-size:11px;color:${c.color};opacity:.85">${e.aiComment||''}</div>
+            </div>`;
+        }).join('');
+        return `
+          <div style="background:${c.bg};border:1px solid ${c.border};border-radius:14px;padding:14px 16px;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <span style="font-size:16px">${c.icon}</span>
+              <span style="font-size:14px;font-weight:700;color:${c.color}">Mức ${c.label}</span>
+              <span style="font-size:12px;color:var(--muted);margin-left:4px">${arr.length} học viên</span>
+            </div>
+            ${cards}
+          </div>`;
+      }).join('');
+
+    document.getElementById('prompts-area').innerHTML = sections;
+  }
+
+  function renderTools() {
+    const counts = {};
+    entries.forEach(e => (e.tools||[]).forEach(t => counts[t] = (counts[t]||0)+1));
+    const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+    document.getElementById('tool-cloud').innerHTML = sorted.map(([t,c], i) => `
+      <span class="tool-pill ${i===0?'top1':i<=1?'top2':i<=2?'top3':''}">
+        ${t.charAt(0).toUpperCase()+t.slice(1)} × ${c}
+      </span>`).join('') || '<span style="color:var(--muted);font-size:13px">Chưa có dữ liệu</span>';
+  }
+
+  function renderNeeds() {
+    const counts = {};
+    entries.forEach(e => (e.needs||[]).forEach(n => counts[n] = (counts[n]||0)+1));
+    const total = entries.length;
+    const max = Math.max(...Object.values(counts), 1);
+    document.getElementById('needs-section').innerHTML =
+      Object.entries(counts)
+        .sort((a,b) => b[1]-a[1])
+        .map(([k,v]) => `
+          <div class="need-row">
+            <div class="need-dot" style="background:${NEED_COLORS[k]||'#888'}"></div>
+            <span class="need-label">${NEED_LABELS[k]||k}</span>
+            <div class="need-bar"><div class="need-bar-fill" style="width:${Math.round(v/max*100)}%;background:${NEED_COLORS[k]||'#888'}"></div></div>
+            <span class="need-pct">${Math.round(v/total*100)}%</span>
+          </div>`).join('') || '<span style="color:var(--muted);font-size:13px">Chưa có lựa chọn</span>';
+  }
+
+  function renderGroups() {
+    const groups = {};
+    entries.forEach(e => {
+      if (!groups[e.dept]) groups[e.dept] = [];
+      groups[e.dept].push(e);
+    });
+    document.getElementById('groups-area').innerHTML =
+      Object.entries(groups).map(([dept, members]) => {
+        const d = DEPT_MAP[dept];
+        return `<div class="group-block">
+          <div class="group-header">
+            <div class="group-dot" style="background:${d.color}"></div>
+            <span class="group-name">${d.label}</span>
+            <span class="group-count">${members.length} người</span>
+          </div>
+          <div class="members-wrap">
+            ${members.map(m => `<span class="member-chip" style="background:${d.color}">${m.name||'Học viên'}</span>`).join('')}
+          </div>
+        </div>`;
+      }).join('');
+  }
+</script>
+
+</body>
+</html>
